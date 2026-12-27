@@ -40,7 +40,7 @@
   @media (max-width: 1350px) { .grid2 { grid-template-columns:minmax(0, 1fr); } }
   .grid2 > section.card, .content, #results { min-width:0; max-width:100%; }
   .plot { max-width:100%; overflow:hidden; }
-  /* 20261227 (Burak): web layout = input and summary as in Fig A.1; plots stay large below */
+  /* web layout: input boxes side by side, summary below, plots below in two columns */
   body:not(.fig) main { grid-template-columns:minmax(0, 1fr); }
   body:not(.fig) aside { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; }
   body:not(.fig) aside .grp { border:1px solid #c9ced8; border-radius:6px; padding:8px 10px; min-width:0; }
@@ -60,8 +60,7 @@
   @media (max-width: 1000px) { body:not(.fig) aside { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 600px) { body:not(.fig) main { padding:12px; } body:not(.fig) aside { grid-template-columns:minmax(0, 1fr); } body:not(.fig) aside .runbar { grid-template-columns:1fr; }
     body:not(.fig) #summary, body:not(.fig) #segTable { overflow-x:auto; } body:not(.fig) #summary table { min-width:560px; } }
-  /* index.html#figure: compact layout for the paper figure, made to be captured at a
-     900 px wide window and printed 174 mm wide (13 px text = 7 pt) */
+  /* index.html#figure: compact layout for a static figure */
   body.fig { font-size:13px; line-height:1.35; }
   body.fig header { padding:8px 12px; }
   body.fig header h1 { font-size:17px; }
@@ -69,7 +68,7 @@
   body.fig header { display:none; }
   body.fig main { grid-template-columns:repeat(6, minmax(0, 1fr)); gap:8px; padding:8px 12px; align-items:stretch; }
   body.fig .content, body.fig #results, body.fig .grid2 { display:contents; }
-  /* 20261227 (Burak): row 1 data and settings side by side, row 2 summary, row 3 slope method
+  /* row 1 data and settings side by side, row 2 summary, row 3 slope method
      (plot + segment table), rows 4-5 three plots each with equal plot and chart areas */
   body.fig aside { grid-column:1 / -1; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; padding:8px; }
   body.fig aside .grp { border:1px solid #c9ced8; border-radius:6px; padding:6px 8px; }
@@ -274,16 +273,15 @@ S77,24.73,0.262,11.9,2.61
 </script>
 <script>
 "use strict";
-// 20261227: same colours as the paper. Slope units HU1..: Excel order;
-// DRT classes: fixed colour per class number, DRT13 = red (#E30A17), hollow star;
-// method colours (slope / DRT / re-derived) as in Figs 12-13 of the paper
+// colours: slope units in palette order; DRT classes a fixed colour per class number;
+// method colours for slope / DRT / re-derived
 const EXCEL = ["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47","#264478","#9E480E","#636363","#997300"];
 const DRT_COL = { 5: EXCEL[0], 6: EXCEL[1], 7: EXCEL[7], 8: EXCEL[2], 9: EXCEL[3], 10: EXCEL[4], 11: EXCEL[5], 12: EXCEL[6], 13: "#E30A17" };
 const huCol = u => EXCEL[(u - 1) % EXCEL.length];
 const drtCol = u => DRT_COL[u] || EXCEL[((u % EXCEL.length) + EXCEL.length) % EXCEL.length];
-const M_COL = [EXCEL[0], EXCEL[1], EXCEL[2]];   // Burak: Excel default colours (slope blue, DRT orange, re-derived grey)
+const M_COL = [EXCEL[0], EXCEL[1], EXCEL[2]];   // slope, DRT, re-derived
 let DATA = null, RESULT = null;
-// #figure (paper figure layout); #figure&K=5 sets the number of slope units
+// #figure (static figure layout); #figure&K=5 sets the number of slope units
 const FIG = location.hash.split("&")[0] === "#figure";
 const HASH_K = +((location.hash.match(/[&#]K=(\d+)/) || [])[1] || 0);
 const $ = id => document.getElementById(id);
@@ -476,10 +474,10 @@ const layout = (x, y, extra = {}) => Object.assign({
               : { orientation: "h", y: -0.2, yanchor: "top" },
   plot_bgcolor: "#fff", paper_bgcolor: "#fff",
 }, extra.rest || {});
-// figure mode (20261227): every plot has the same margins and plot area; the legend sits
+// figure mode: every plot has the same margins and plot area; the legend sits
 // above the plot area (never over data or lines), horizontal, transparent, up to two rows
 const LEG_T = 9;
-// figure mode, rows 4-5 (Burak 20261227): legend under the card title, above the plot area,
+// figure mode, rows 4-5: legend under the card title, above the plot area,
 // entries side by side in a smaller font; fixed top margin so all six plot areas match
 const LEG_TOP = 58, LEG_FS = 12;
 const legTop = (title) => FIG ? { _html: true, margin: { l: 48, r: 12, t: 9, b: 34, autoexpand: false },
@@ -492,7 +490,7 @@ const legRight = (title) => FIG ? legTop(title) : {};
 const legIn = (x, y, h) => FIG ? { legend: { orientation: h ? "h" : "v", x, y, xanchor: x < 0.5 ? "left" : "right", yanchor: y < 0.5 ? "bottom" : "top", itemwidth: 30, tracegroupgap: 0, bgcolor: "rgba(0,0,0,0)", borderwidth: 0, font: { size: 12 } } } : {};
 
 // ---- axes: every axis starts and ends at a labelled tick (1-2-2.5-5 steps; 1-2-5 values on log axes)
-// grid (Burak 20261227: two tones darker than before, minor grid on every axis)
+// grid: major and minor lines on every axis
 const GRID = "#c9cdd5", GRID_MINOR = "#e4e7ec";
 const fmtTick = v => String(+v.toPrecision(6));
 function niceStep(raw) { const m = Math.pow(10, Math.floor(Math.log10(raw))); for (const q of [1, 2, 2.5, 5, 10]) if (q * m >= raw * (1 - 1e-9)) return q * m; }
@@ -548,7 +546,7 @@ function draw(el, traces, lay) {
   traces.forEach(t => delete t.guide);
   if (FIG && lay._html) { htmlLegend(el, traces, lay); lay.showlegend = false; }
   delete lay._html;
-  if (FIG && el.closest(".grid2") && el.id !== "pCum") {   // rows 4-5: plot area height : width = 7 : 8 (Burak)
+  if (FIG && el.closest(".grid2") && el.id !== "pCum") {   // rows 4-5: plot area height : width = 7 : 8
     const m = lay.margin, w = el.clientWidth - m.l - m.r; el.style.height = Math.round(0.875 * w + m.t + m.b) + "px"; }
   Plotly.react(el, traces, lay, cfg);
   const upd = {};
