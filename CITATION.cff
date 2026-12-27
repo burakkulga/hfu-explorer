@@ -4,6 +4,7 @@ title: "HFU Explorer: slope-based and discrete rock type hydraulic flow unit cla
 version: 1.0.0
 date-released: 2026-12-19
 license: MIT
+doi: 10.5281/zenodo.25688186
 repository-code: "https://github.com/burakkulga/hfu-explorer"
 url: "https://burakkulga.github.io/hfu-explorer/"
 authors:

@@ -5,7 +5,7 @@ Code and a browser tool for hydraulic flow unit (HFU) classification from routin
 > Göral, B., Kulga, B., Yıldız, H.Ö. Characterization of Hydraulic Units in a Partially Unconsolidated, Laminated Sandstone Formation: A Statistical Comparison of Slope-Based and Discrete Rock Type Classifications. *Geoenergy Science and Engineering* (submitted).
 
 **Online tool:** https://burakkulga.github.io/hfu-explorer/
-**Archived version (DOI):** https://doi.org/10.5281/zenodo.XXXXXXX
+**Archived version (DOI):** https://doi.org/10.5281/zenodo.25688186
 
 ## What it does
 
