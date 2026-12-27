@@ -37,7 +37,29 @@
   #segTable { max-height:400px; overflow-y:auto; }
   #summary th, #segTable th { position:sticky; top:0; background:#fff; }
   .empty { color:var(--muted); padding:40px; text-align:center; }
-  @media (max-width: 1350px) { .grid2 { grid-template-columns:1fr; } }
+  @media (max-width: 1350px) { .grid2 { grid-template-columns:minmax(0, 1fr); } }
+  .grid2 > section.card, .content, #results { min-width:0; max-width:100%; }
+  .plot { max-width:100%; overflow:hidden; }
+  /* 20261227 (Burak): web layout = input and summary as in Fig A.1; plots stay large below */
+  body:not(.fig) main { grid-template-columns:minmax(0, 1fr); }
+  body:not(.fig) aside { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; }
+  body:not(.fig) aside .grp { border:1px solid #c9ced8; border-radius:6px; padding:8px 10px; min-width:0; }
+  body:not(.fig) aside .grp h2, body:not(.fig) aside .grp h3, body:not(.fig) #results > section.card:first-child > h2 { font-size:15px; text-transform:none; letter-spacing:0; color:inherit; font-weight:700;
+    margin:0 0 8px; text-align:center; border:1px solid #c9ced8; border-radius:4px; background:#f3f5f8; padding:3px 0; }
+  body:not(.fig) aside .grp.data { display:flex; flex-direction:column; justify-content:space-between; }
+  body:not(.fig) aside .grp.data button { margin:0 0 6px; }
+  body:not(.fig) aside .grp > .note:first-of-type { display:none; }
+  body:not(.fig) aside #status { grid-column:1 / -1; margin:0; }
+  body:not(.fig) aside .runbar { grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  body:not(.fig) aside .runbar button { margin:0; }
+  body:not(.fig) aside label.cline { justify-content:center; gap:6px; margin-top:12px; }
+  body:not(.fig) section.card h2 { text-align:center; }
+  body:not(.fig) #summary td:first-child { white-space:nowrap; }
+  body:not(.fig) #summary th, body:not(.fig) #summary td { text-align:center; }
+  body:not(.fig) #summary th:first-child, body:not(.fig) #summary td:first-child { text-align:left; }
+  @media (max-width: 1000px) { body:not(.fig) aside { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { body:not(.fig) main { padding:12px; } body:not(.fig) aside { grid-template-columns:minmax(0, 1fr); } body:not(.fig) aside .runbar { grid-template-columns:1fr; }
+    body:not(.fig) #summary, body:not(.fig) #segTable { overflow-x:auto; } body:not(.fig) #summary table { min-width:560px; } }
   /* index.html#figure: compact layout for the paper figure, made to be captured at a
      900 px wide window and printed 174 mm wide (13 px text = 7 pt) */
   body.fig { font-size:13px; line-height:1.35; }
@@ -620,7 +642,7 @@ function render(res) {
 
   $("btnDownload").disabled = false;
   // figure mode: lay the legends out again once the grid has its final widths
-  if (FIG) requestAnimationFrame(() => document.querySelectorAll(".plot").forEach(el => { if (el._fullLayout) Plotly.Plots.resize(el); }));
+  requestAnimationFrame(() => document.querySelectorAll(".plot").forEach(el => { if (el._fullLayout) Plotly.Plots.resize(el); }));
 }
 
 function run() {
