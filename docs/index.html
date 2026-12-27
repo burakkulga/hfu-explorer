@@ -275,7 +275,7 @@ S77,24.73,0.262,11.9,2.61
 <script>
 "use strict";
 // 20261227: same colours as the paper. Slope units HU1..: Excel order;
-// DRT classes: fixed colour per class number, DRT 13 = red (#E30A17), hollow star;
+// DRT classes: fixed colour per class number, DRT13 = red (#E30A17), hollow star;
 // method colours (slope / DRT / re-derived) as in Figs 12-13 of the paper
 const EXCEL = ["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47","#264478","#9E480E","#636363","#997300"];
 const DRT_COL = { 5: EXCEL[0], 6: EXCEL[1], 7: EXCEL[7], 8: EXCEL[2], 9: EXCEL[3], 10: EXCEL[4], 11: EXCEL[5], 12: EXCEL[6], 13: "#E30A17" };
@@ -574,7 +574,7 @@ function rqiPlot(el, res, lab, prefix) {
   const xl = FIG ? [Math.min(...res.phiz) * 0.9, Math.max(...res.phiz) * 1.1] : [Math.pow(10, xa.range[0]), Math.pow(10, xa.range[1])];
   byClass(lab).forEach(([u, idx], c) => {
     const col = prefix === "HU" ? huCol(u) : EXCEL[c % EXCEL.length], star = false;
-    traces.push({ x: idx.map(i => res.phiz[i]), y: idx.map(i => res.rqi[i]), mode: "markers", type: "scatter", name: FIG ? `HU${u}` : `${prefix}${u} (n=${idx.length})`,
+    traces.push({ x: idx.map(i => res.phiz[i]), y: idx.map(i => res.rqi[i]), mode: "markers", type: "scatter", name: FIG ? `${prefix}${u}` : `${prefix}${u} (n=${idx.length})`,
       marker: star ? { color: "#fff", symbol: "star", size: FIG ? 9 : 11, line: { color: col, width: 1.3 } } : { color: col, size: FIG ? 6 : 8, line: { color: "#fff", width: 0.5 } }, text: idx.map(i => DATA.id[i]), hovertemplate: "%{text}<br>∅z=%{x:.3f}<br>RQI=%{y:.3f} µm<extra></extra>" });
     const fm = Math.pow(10, mean(idx.map(i => res.lf[i])));
     traces.push({ x: xl, y: xl.map(v => v * fm), mode: "lines", line: { color: col, width: 1.2, dash: "dot" }, showlegend: false, hoverinfo: "skip", guide: true });
@@ -595,7 +595,7 @@ function render(res) {
   </table>
   <p class="note">N = ${res.N} plugs. In-sample fit: each unit predicts k = 1014 FZI̅² ∅³/(1−∅)², FZI̅ = geometric mean FZI of the unit.
   Monte Carlo: ${res.opt.R} realizations, ∅ ± ${res.opt.sdPhi}, ln k ± ${res.opt.sdLnk}, seed ${res.opt.seed}.
-  DRT classes present: ${byClass(res.drt).map(([u, i]) => `${u} (${i.length})`).join(", ")}.</p>
+  DRT classes present: ${byClass(res.drt).map(([u, i]) => `DRT${u} (${i.length})`).join(", ")}.</p>
   <p class="note"><b>Slope K = ${res.opt.K}</b> ${res.bicTable ? `(chosen automatically, lowest BIC). BIC by K: ${res.bicTable.map(r => r.K === res.opt.K ? `<b>${r.K}: ${r.BIC.toFixed(1)}</b>` : `${r.K}: ${r.BIC.toFixed(1)}`).join(", ")}.` : "(set by hand)."}</p>`;
 
   $("segTable").innerHTML = `<table><tr><th rowspan="2">Unit</th><th rowspan="2">n</th><th colspan="3" style="text-align:center">FZI (µm)</th><th rowspan="2">slope</th><th rowspan="2">R²</th></tr><tr><th>min</th><th>max</th><th>mean</th></tr>` +
@@ -611,7 +611,7 @@ function render(res) {
   const shapes = S.limits.map(l => ({ type: "line", x0: l, x1: l, yref: "paper", y0: 0, y1: 1, line: { color: "#999", dash: "dash", width: 1 } }));
   draw("pCum", tr, layout("log10 FZI (µm)", FIG ? "Cum. frequency (%)" : "Cumulative frequency (%)", { yaxis: { type: "log" }, rest: { ...(FIG ? { legend: legIn(0.99, 0.02).legend } : {}), shapes } }));
 
-  const b3 = [rqiPlot("pRqiSlope", res, res.slope, "HU"), rqiPlot("pRqiDrt", res, res.drt, "DRT ")];
+  const b3 = [rqiPlot("pRqiSlope", res, res.slope, "HU"), rqiPlot("pRqiDrt", res, res.drt, "DRT")];
 
   b3.push(draw("pKphi", byClass(res.slope).map(([u, idx], c) => ({ x: idx.map(i => res.phi[i]), y: idx.map(i => res.k[i]), mode: "markers", type: "scatter", name: `HU${u}`,
     marker: { color: huCol(u), size: FIG ? 6 : 8 }, text: idx.map(i => DATA.id[i]), hovertemplate: "%{text}<br>∅=%{x:.3f}<br>k=%{y:.3g} mD<extra></extra>" })),
